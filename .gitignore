@@ -1,0 +1,15 @@
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+!.env.example
+historico.json
+historico.demo.json
+historico*.tmp
+historico*.corrompido*
+relatorios/
+.vscode/
+.DS_Store

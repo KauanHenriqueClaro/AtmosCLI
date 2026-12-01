@@ -1,0 +1,1 @@
+"""Módulo armazenamento do AtmosCLI."""
