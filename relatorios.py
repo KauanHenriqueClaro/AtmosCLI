@@ -28,7 +28,7 @@ def exportar_relatorio(historico, pasta, demo=False):
         writer = csv.DictWriter(arquivo, fieldnames=campos, delimiter=';')
         writer.writeheader()
         for linha in linhas:
-            dados = {k: (f'{v:.2f}'.replace('.', ',') if isinstance(v, float) else v)
+            dados = {k: (f'{v:.2f}'.replace('.', ',') if k not in ('cidade', 'total') else v)
                      for k, v in linha.items()}
             # Impede interpretação de nomes externos como fórmulas no Excel.
             if dados['cidade'].lstrip().startswith(('=', '+', '-', '@')):

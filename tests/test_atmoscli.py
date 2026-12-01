@@ -1,7 +1,6 @@
 """Testes offline de API, persistência, utilitários e relatórios."""
 import csv
 import json
-import os
 import tempfile
 import unittest
 from datetime import date
@@ -172,7 +171,7 @@ class TestRelatorios(unittest.TestCase):
             with csv_path.open(encoding='utf-8-sig', newline='') as f:
                 linha = next(csv.DictReader(f, delimiter=';'))
             self.assertEqual(linha['total'], '2')
-            self.assertEqual(linha['media_temperatura'], '25')
+            self.assertEqual(linha['media_temperatura'], '25,00')
             self.assertIn('fictícios', txt_path.read_text(encoding='utf-8'))
             self.assertTrue(csv_path.name.startswith('demo_'))
 
