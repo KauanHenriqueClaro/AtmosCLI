@@ -39,7 +39,7 @@ def menu():
     tabela.add_column()
     for numero, descricao in [('1', 'Consultar clima atual'), ('2', 'Ver histórico de uma cidade'),
                               ('3', 'Listar cidades consultadas'), ('4', 'Exportar relatório estatístico'),
-                              ('0', 'Sair')]:
+                              ('5', 'Comparar cidades e ranking'), ('6', 'Exportar gráfico de temperatura'), ('0', 'Sair')]:
         tabela.add_row(numero, descricao)
     console.print(Panel(tabela, title='Painel principal', border_style='cyan'))
     return Prompt.ask('Selecione uma opção').strip()
@@ -139,6 +139,22 @@ def listar_cidades(historico):
     mensagem(f'Cidades: {len(historico)} | Consultas: {sum(map(len, historico.values()))}', 'cyan')
 
 
+def comparar_cidades(historico):
+    from relatorios import resumo_cidades
+    linhas = sorted(resumo_cidades(historico), key=lambda r: r['media_temperatura'], reverse=True)
+    if not linhas:
+        mensagem('Nenhuma consulta para comparar.', 'yellow')
+        return
+    tabela = Table(title='Ranking por temperatura média das consultas', header_style='bold cyan')
+    for coluna in ['Posição', 'Cidade', 'Média °C', 'Umidade %', 'Consultas']:
+        tabela.add_column(coluna)
+    for i, linha in enumerate(linhas, 1):
+        tabela.add_row(str(i), Text(linha['cidade']), formatar_numero(linha['media_temperatura']),
+                       formatar_numero(linha['media_umidade']), str(linha['total']))
+    console.print(tabela)
+    mensagem('Mais quente: ' + linhas[0]['cidade'] + ' | Mais fria: ' + linhas[-1]['cidade'], 'cyan')
+
+
 def executar(demo=False):
     caminho = BASE / 'historico.demo.json' if demo else ARQUIVO
     cabecalho(demo)
@@ -159,6 +175,18 @@ def executar(demo=False):
                 mostrar_historico(historico)
             elif opcao == '3':
                 listar_cidades(historico)
+            elif opcao == '4':
+                from relatorios import exportar_relatorio
+                for arquivo in exportar_relatorio(historico, BASE / 'relatorios', demo):
+                    mensagem(f'Relatório salvo: {arquivo}')
+            elif opcao == '5':
+                comparar_cidades(historico)
+            elif opcao == '6':
+                from relatorios import exportar_grafico
+                cidade = selecionar_cidade(historico)
+                if cidade:
+                    arquivo = exportar_grafico(cidade, historico[cidade], BASE / 'relatorios', demo)
+                    mensagem(f'Gráfico salvo: {arquivo}')
             else:
                 mensagem('Opção inválida. Escolha um número do menu.', 'yellow')
         except (ErroClima, ErroHistorico, ValueError, OSError) as erro:
